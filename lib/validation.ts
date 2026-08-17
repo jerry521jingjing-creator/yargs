@@ -349,6 +349,7 @@ export function validation(
 
   self.implications = function implications(argv) {
     const implyFail: string[] = [];
+    const hiddenOptions = yargs.getOptions().hiddenOptions || [];
 
     Object.keys(implied).forEach(key => {
       const origKey = key;
@@ -359,7 +360,12 @@ export function validation(
         value = keyExists(argv, value);
 
         if (key && !value) {
-          implyFail.push(` ${origKey} -> ${origValue}`);
+          // Don't reveal hidden options in error messages (Issue #2540)
+          if (hiddenOptions.includes(String(origValue))) {
+            implyFail.push(` ${origKey} -> [hidden]`);
+          } else {
+            implyFail.push(` ${origKey} -> ${origValue}`);
+          }
         }
       });
     });
